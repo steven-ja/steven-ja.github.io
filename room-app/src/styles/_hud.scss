@@ -1,0 +1,257 @@
+@use 'variables' as *;
+
+.hud-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 15;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: clamp(0.85rem, 2vw, 1.5rem);
+}
+
+.hud-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.hud-brand {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.62rem 1rem;
+  border-radius: $radius-md;
+  background: $glass-bg;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid $border-subtle;
+  box-shadow: 0 8px 28px rgba(0, 5, 18, 0.45);
+}
+
+.hud-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: $cyan-bright;
+  box-shadow: 0 0 12px $cyan-bright;
+  flex-shrink: 0;
+}
+
+.hud-name {
+  font-family: $font-display;
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: $text-primary;
+  line-height: 1.15;
+}
+
+.hud-role {
+  font-family: $font-mono;
+  font-size: 0.68rem;
+  color: $cyan;
+  letter-spacing: 0.03em;
+  margin-top: 2px;
+}
+
+.hud-controls {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.hud-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  height: 38px;
+  padding: 0 0.88rem;
+  border-radius: $radius-pill;
+  background: $glass-bg;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid $border-subtle;
+  color: $text-primary;
+  font-family: $font-display;
+  font-size: 0.84rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+
+  &:hover {
+    border-color: $border-glow;
+    background: rgba(18, 36, 72, 0.88);
+    transform: translateY(-1px);
+    box-shadow: $shadow-cyan;
+  }
+
+  &--accent {
+    background: linear-gradient(135deg, rgba(37, 99, 235, 0.82), rgba(14, 165, 233, 0.82));
+    border-color: rgba(56, 189, 248, 0.6);
+    color: #f8fbff;
+  }
+
+  &--icon {
+    width: 38px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .icon-sound {
+    display: none;
+  }
+
+  &.is-active {
+    border-color: $cyan-bright;
+    color: $cyan-bright;
+    box-shadow: 0 0 16px rgba(0, 229, 255, 0.28);
+
+    .icon-muted {
+      display: none;
+    }
+    .icon-sound {
+      display: block;
+    }
+  }
+}
+
+.hud-bottom {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.hud-dock {
+  pointer-events: auto;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.45rem;
+  border-radius: $radius-pill;
+  background: $glass-bg;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid $border-subtle;
+  box-shadow: 0 10px 34px rgba(0, 4, 16, 0.55);
+}
+
+.dock-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  padding: 0.46rem 0.88rem;
+  border-radius: $radius-pill;
+  border: 1px solid transparent;
+  background: transparent;
+  color: $text-secondary;
+  font-family: $font-display;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+
+  .dock-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: $cyan;
+    opacity: 0.65;
+    transition: opacity 0.18s ease, box-shadow 0.18s ease;
+  }
+
+  &:hover,
+  &:focus-visible {
+    color: $text-primary;
+    background: rgba(56, 189, 248, 0.14);
+    border-color: rgba(56, 189, 248, 0.35);
+    outline: none;
+
+    .dock-dot {
+      opacity: 1;
+      box-shadow: 0 0 8px $cyan-bright;
+    }
+  }
+}
+
+.hud-hint {
+  font-family: $font-mono;
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  color: rgba(203, 221, 242, 0.88);
+  padding: 0.24rem 0.82rem;
+  border-radius: $radius-pill;
+  background: rgba(4, 10, 24, 0.78);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(56, 189, 248, 0.16);
+}
+
+// Floating cursor-following hover tooltip
+.hover-tooltip {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 25;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 175px;
+  padding: 0.62rem 0.85rem;
+  border-radius: $radius-sm;
+  background: $glass-bg-strong;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid $border-glow;
+  box-shadow: 0 12px 32px rgba(0, 4, 16, 0.65), $shadow-cyan;
+  opacity: 0;
+  transition: opacity 0.16s ease;
+
+  &.is-visible {
+    opacity: 1;
+  }
+
+  .tooltip-badge {
+    font-family: $font-mono;
+    font-size: 0.62rem;
+    letter-spacing: 0.12em;
+    color: $cyan-bright;
+  }
+
+  .tooltip-title {
+    font-family: $font-display;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: $text-primary;
+  }
+
+  .tooltip-hint {
+    font-size: 0.74rem;
+    color: $text-secondary;
+  }
+}
+
+@media (max-width: 680px) {
+  .hud-role {
+    display: none;
+  }
+
+  .hud-dock {
+    border-radius: $radius-md;
+  }
+
+  .hud-hint {
+    font-size: 0.62rem;
+  }
+
+  .hover-tooltip {
+    display: none;
+  }
+}

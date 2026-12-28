@@ -1,0 +1,104 @@
+/**
+ * Minimalist dark-blue glassmorphism HUD framing the 3D canvas:
+ * - Top-left: Identity badge
+ * - Top-right: Audio toggle, Reset Camera, Direct Blog link, Resume PDF
+ * - Bottom: Interactive quick-jump pills (accessible on mobile & keyboard) + orbit hint
+ */
+export class HudOverlay {
+  constructor(rootEl, { data, onOpenModal, onToggleAudio, onResetCamera }) {
+    this.rootEl = rootEl;
+    this.onOpenModal = onOpenModal;
+    this.onToggleAudio = onToggleAudio;
+    this.onResetCamera = onResetCamera;
+
+    const name = data.author?.name || 'Stefano Giannini';
+    const designation = data.author?.designation || 'PhD Physicist • ML Engineer • Quant';
+    const postsUrl = data.postsUrl || '/posts/';
+    const resumeUrl = data.resumeUrl || '/files/Stefano_Giannini.pdf';
+
+    this.rootEl.innerHTML = `
+      <header class="hud-top">
+        <div class="hud-brand">
+          <div class="hud-dot" aria-hidden="true"></div>
+          <div>
+            <div class="hud-name">${name}</div>
+            <div class="hud-role">${designation}</div>
+          </div>
+        </div>
+
+        <div class="hud-controls">
+          <a class="hud-btn hud-btn--accent" href="${postsUrl}">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+              <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+            </svg>
+            <span>Blog</span>
+          </a>
+          <a class="hud-btn" href="${resumeUrl}" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <polyline points="14 2 14 8 20 8"></polyline>
+            </svg>
+            <span>CV</span>
+          </a>
+          <button type="button" class="hud-btn hud-btn--icon" id="btn-reset-camera" title="Reset camera view" aria-label="Reset camera view">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <polyline points="1 4 1 10 7 10"></polyline>
+              <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+            </svg>
+          </button>
+          <button type="button" class="hud-btn hud-btn--icon" id="btn-audio-toggle" title="Toggle ambient audio" aria-label="Toggle ambient audio" aria-pressed="false">
+            <svg class="icon-muted" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <line x1="23" y1="9" x2="17" y2="15"></line>
+              <line x1="17" y1="9" x2="23" y2="15"></line>
+            </svg>
+            <svg class="icon-sound" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <footer class="hud-bottom">
+        <nav class="hud-dock" aria-label="Room sections">
+          <button type="button" class="dock-pill" data-modal="about">
+            <span class="dock-dot"></span>About &amp; PhD
+          </button>
+          <button type="button" class="dock-pill" data-modal="experience">
+            <span class="dock-dot"></span>Experience
+          </button>
+          <button type="button" class="dock-pill" data-modal="investing">
+            <span class="dock-dot"></span>Investing
+          </button>
+          <button type="button" class="dock-pill" data-modal="music">
+            <span class="dock-dot"></span>Spotify
+          </button>
+          <button type="button" class="dock-pill" data-modal="blog">
+            <span class="dock-dot"></span>Blog &amp; Notes
+          </button>
+        </nav>
+        <div class="hud-hint">Drag to orbit • Scroll to zoom • Click glowing objects</div>
+      </footer>
+    `;
+
+    this.audioBtn = this.rootEl.querySelector('#btn-audio-toggle');
+    this.resetBtn = this.rootEl.querySelector('#btn-reset-camera');
+
+    this.audioBtn.addEventListener('click', () => this.onToggleAudio?.());
+    this.resetBtn.addEventListener('click', () => this.onResetCamera?.());
+
+    this.rootEl.querySelectorAll('.dock-pill').forEach((pill) => {
+      pill.addEventListener('click', () => {
+        this.onOpenModal?.(pill.dataset.modal);
+      });
+    });
+  }
+
+  setAudioState(isMuted) {
+    this.audioBtn.classList.toggle('is-active', !isMuted);
+    this.audioBtn.setAttribute('aria-pressed', String(!isMuted));
+  }
+}

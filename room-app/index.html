@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Stefano Giannini — 3D Room Portfolio (Dev)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div id="room-app">
+      <canvas id="experience-canvas" aria-label="Interactive 3D Portfolio Room"></canvas>
+      <div id="loading-screen" class="loading-screen"></div>
+      <div id="hud-overlay" class="hud-overlay"></div>
+      <div id="hover-tooltip" class="hover-tooltip" aria-hidden="true"></div>
+      <div id="modal-root" class="modal-root" aria-hidden="true"></div>
+    </div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

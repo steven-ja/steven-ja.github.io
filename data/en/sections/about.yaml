@@ -108,7 +108,7 @@ badges:
   color: "#ddddef"
 
 - type: soft-skill-indicator
-  name: Foundation models
+  name: Foundation Models
   percentage: 100
   color: "#85672d"
 

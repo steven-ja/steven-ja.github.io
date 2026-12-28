@@ -1,78 +1,161 @@
 <!DOCTYPE html>
-<html lang="{{ .Site.Language.Lang }}">
+<html lang="{{ .Site.Language.Lang }}" data-theme="dark">
   <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{{- .Site.Title -}}</title>
-    {{ $siteDescription := .Site.Params.description }}
-    {{ if (index .Site.Data .Site.Language.Lang).site }}
-      {{ $siteConfig := (index .Site.Data .Site.Language.Lang).site }}
-      {{ if $siteConfig.description }}
-        {{ $siteDescription = $siteConfig.description }}
-      {{ end }}
-    {{ end }}
+
+    {{- $langData := index .Site.Data .Site.Language.Lang -}}
+    {{- $siteDescription := .Site.Params.description -}}
+    {{- if and $langData $langData.site $langData.site.description -}}
+      {{- $siteDescription = $langData.site.description -}}
+    {{- end -}}
     <meta name="description" content="{{ $siteDescription }}" />
-    
-    <!-- import common headers -->
-    {{- partial "header.html" . -}}
+
+    {{- with .Site.Params.logo.favicon -}}
+      {{- with resources.Get . -}}
+        <link rel="icon" type="image/png" href="{{ (.Resize "42x").RelPermalink }}" />
+      {{- end -}}
+    {{- end -}}
+
     {{- partial "opengraph.html" . -}}
-    
-    <!--================= add analytics if enabled =========================-->
     {{- partial "analytics.html" . -}}
-    <script>
-      theme = localStorage.getItem('darkmode:color-scheme') || 'system';
-      if (theme == 'system') {
-        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-          theme = 'dark';
-        } else {
-          theme = 'light';
-        }
-      }
-      document.documentElement.setAttribute('data-theme', theme);
-    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="{{ "room/room.css" | relURL }}" />
   </head>
-  <body data-bs-spy="scroll" data-bs-target="#top-navbar" data-bs-offset="100">
+  <body>
+    <div id="room-app">
+      <canvas id="experience-canvas" aria-label="Interactive 3D Portfolio Room for {{ .Site.Title }}"></canvas>
+      <div id="loading-screen" class="loading-screen"></div>
+      <div id="hud-overlay" class="hud-overlay"></div>
+      <div id="hover-tooltip" class="hover-tooltip" aria-hidden="true"></div>
+      <div id="modal-root" class="modal-root" aria-hidden="true"></div>
+    </div>
 
-    <!--- NAVBAR ------------------------->
-    {{- partial "navigators/navbar.html" . -}}
+    <noscript>
+      <main style="max-width: 720px; margin: 4rem auto; padding: 1.5rem; color: #eef6ff; font-family: system-ui, sans-serif;">
+        <h1>{{ .Site.Title }}</h1>
+        <p>{{ $siteDescription }}</p>
+        <p>JavaScript &amp; WebGL are required for the interactive 3D room. You can still browse all articles directly:</p>
+        <ul>
+          <li><a style="color: #38bdf8;" href="{{ "posts/" | relLangURL }}">Blog Posts</a></li>
+          <li><a style="color: #38bdf8;" href="{{ "notes/" | relLangURL }}">Technical Notes</a></li>
+          <li><a style="color: #38bdf8;" href="{{ "files/Stefano_Giannini.pdf" | relURL }}">Resume (PDF)</a></li>
+        </ul>
+      </main>
+    </noscript>
 
-    <!--- ADD HOME SECTION ---------------->
-    {{- partial "sections/home.html" . -}}
+    {{- /* Build structured JSON payload directly from Hugo data/en/*.yaml + blog posts */ -}}
+    {{- $author := $langData.author -}}
+    {{- $sections := $langData.sections -}}
+    {{- $about := $sections.about -}}
+    {{- $edu := $sections.education -}}
+    {{- $exp := $sections.experiences -}}
+    {{- $skills := $sections.skills -}}
+    {{- $roomCfg := $langData.room -}}
 
-    <!--- ADD OPTIONAL SECTIONS ----------->
-    {{ $sections:= site.Data.sections }}
-    {{ if (index site.Data site.Language.Lang).sections }}
-      {{ $sections = (index site.Data site.Language.Lang).sections }}
-    {{ end }}
+    {{- $socialSlice := slice -}}
+    {{- range $about.socialLinks -}}
+      {{- $socialSlice = $socialSlice | append (dict "name" .name "url" .url "icon" .icon) -}}
+    {{- end -}}
 
-    {{ if $sections }}
-      {{ $background:= "bg-primary"}}
-      {{ range sort $sections "section.weight" }}
-        {{ if .section.enable }}
-          <div class="container-fluid section-holder d-flex {{ $background }}">
-            {{ if .section.template }}
-              {{- partial .section.template . -}}
-            {{ else }}
-              {{- partial (printf "sections/%s.html" (replace (lower .section.id) " " "-")) . -}}
-            {{ end }}
-          </div>
-          <!--- alter background color for next section --->
-          {{ if eq $background "bg-primary" }}
-            {{ $background = "bg-secondary" }}
-          {{ else }}
-            {{ $background = "bg-primary" }}
-          {{end}}
-        {{ end }}
-      {{ end }}
-    {{ end }}
+    {{- $eduSlice := slice -}}
+    {{- range $edu.degrees -}}
+      {{- $gradeStr := "" -}}
+      {{- if .grade -}}
+        {{- $gradeStr = printf "%v / %v" .grade.achieved .grade.outOf -}}
+      {{- end -}}
+      {{- $eduSlice = $eduSlice | append (dict
+        "name" .name
+        "timeframe" .timeframe
+        "institution" .institution.name
+        "url" .institution.url
+        "grade" $gradeStr
+      ) -}}
+    {{- end -}}
 
-    <!--- ADD FOOTER ----------------------->
-    {{ $footerTemplate:= site.Params.footer.template | default "footer.html" }}
-    {{- partial $footerTemplate . -}}
+    {{- $expSlice := slice -}}
+    {{- range $exp.experiences -}}
+      {{- $posSlice := slice -}}
+      {{- range .positions -}}
+        {{- $posSlice = $posSlice | append (dict
+          "designation" .designation
+          "start" .start
+          "end" (.end | default "Present")
+          "responsibilities" (.responsibilities | default (slice))
+        ) -}}
+      {{- end -}}
+      {{- $expSlice = $expSlice | append (dict
+        "company" .company.name
+        "location" .company.location
+        "overview" .company.overview
+        "url" .company.url
+        "positions" $posSlice
+      ) -}}
+    {{- end -}}
 
-    <!--- ADD COMMON SCRIPTS --------------->
-    {{ partial "scripts.html" . }}
+    {{- $skillSlice := slice -}}
+    {{- range $skills.skills -}}
+      {{- $skillSlice = $skillSlice | append (dict "name" .name "summary" .summary "url" .url) -}}
+    {{- end -}}
 
-    <!------ ADD SUPPORT LINKS -------->
-    {{- partial "misc/support.html" . -}}
+    {{- $postsSlice := slice -}}
+    {{- range first 12 (where .Site.RegularPages "Section" "posts") -}}
+      {{- $cat := "" -}}
+      {{- with .Params.categories -}}
+        {{- $cat = index . 0 -}}
+      {{- end -}}
+      {{- $postsSlice = $postsSlice | append (dict
+        "title" .Title
+        "date" (.Date.Format "2006-01-02")
+        "category" $cat
+        "summary" (.Description | default (.Summary | plainify | truncate 140))
+        "url" .RelPermalink
+      ) -}}
+    {{- end -}}
 
+    {{- $catSlice := slice -}}
+    {{- range (where .Site.Sections "Section" "posts") -}}
+      {{- range .Sections -}}
+        {{- $cnt := len .RegularPagesRecursive -}}
+        {{- if gt $cnt 0 -}}
+          {{- $catName := .Title | default (path.Base .RelPermalink | humanize) -}}
+          {{- $catSlice = $catSlice | append (dict
+            "name" ($catName | title)
+            "url" .RelPermalink
+            "count" $cnt
+          ) -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+
+    {{- $summaryPlain := ($about.summary | default $siteDescription) | replaceRE `\*\*` "" -}}
+    {{- $payload := dict
+      "baseUrl" ("/" | relLangURL)
+      "resumeUrl" ("files/Stefano_Giannini.pdf" | relURL)
+      "postsUrl" ("posts/" | relLangURL)
+      "notesUrl" ("notes/" | relLangURL)
+      "author" (dict
+        "name" ($author.name | default .Site.Title)
+        "nickname" ($author.nickname | default "Stefano")
+        "designation" ($about.designation | default "PhD Physicist • Data Scientist • ML Engineer")
+        "summary" $summaryPlain
+        "socialLinks" $socialSlice
+      )
+      "room" $roomCfg
+      "education" $eduSlice
+      "experiences" $expSlice
+      "skills" $skillSlice
+      "posts" $postsSlice
+      "categories" $catSlice
+    -}}
+    <script id="portfolio-data" type="application/json">{{ $payload | jsonify | safeJS }}</script>
+    <script type="module" src="{{ "room/room.js" | relURL }}"></script>
   </body>
 </html>

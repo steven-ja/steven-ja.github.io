@@ -23,6 +23,8 @@ module:
   mounts:
   - source: static/files
     target: static/files
+  - source: static/room
+    target: static/room
   - source: ./node_modules/flag-icon-css/flags
     target: static/flags
   - source: ./node_modules/@fontsource/mulish/files
@@ -123,7 +125,7 @@ params:
 
     # Enable dark theme
     darkMode:
-      enable: false
+      enable: true
 
     # Enable and configure portfolio
     portfolio:
@@ -173,7 +175,7 @@ params:
           repoID: R_kgDOMJSsWA
           category: General
           categoryID: DIC_kwDOMJSsWM4Cg6n0
-          theme: light
+          theme: transparent_dark
           map: title
           reaction: 1
           metadata: 0

@@ -26,3 +26,9 @@ htmlcov/
 # Jupyter
 .ipynb_checkpoints/
 
+# 3D Room Vite dependencies & build output
+room-app/node_modules/
+public/
+resources/_gen/
+
+

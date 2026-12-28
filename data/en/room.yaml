@@ -1,0 +1,24 @@
+# Configuration for the interactive 3D Room modals (Spotify & Investing)
+# Update these URLs anytime; Hugo injects them automatically into the 3D portfolio homepage.
+
+spotify:
+  title: "Music"
+  subtitle: "Electric guitar riffs, dark synthwave, and deep-focus playlists while researching physics & AI."
+  profileUrl: "https://open.spotify.com/playlist/1Pd3JIkQhIbi99SIQ7FbPW?si=ytrgq9o4RLa1DRXv0qdq2g"
+  profileLabel: "Open Spotify Profile"
+  # Optional: paste a Spotify embed URL (e.g. https://open.spotify.com/embed/playlist/YOUR_PLAYLIST_ID?theme=0)
+  embedUrl: "https://open.spotify.com/embed/playlist/1Pd3JIkQhIbi99SIQ7FbPW?utm_source=generator&si=196dd0fcdbda4443"
+  tracksNote: "Update data/en/room.yaml with your Spotify profile or playlist embed URL to show your live Spotify mini-player here."
+
+investing:
+  title: "Investing & Quantitative Finance"
+  subtitle: "Time-series forecasting, Monte Carlo option pricing, and systematic market research."
+  accounts:
+    - name: "TradingView / Market Watchlist"
+      description: "Live charts, macro setups, and systematic technical analysis."
+      url: "https://www.tradingview.com/watchlists/16257701/"
+      badge: "Charts"
+    - name: "Public Investing Portfolio in International Energy"
+      description: "Long-term equities, ETFs, and quantitative strategy notes (update URL in data/en/room.yaml)."
+      url: "https://www.tradingview.com/portfolios/02eead81e9fb42f696072991943d7364/"
+      badge: "Portfolio"
