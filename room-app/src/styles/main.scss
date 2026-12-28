@@ -3,6 +3,77 @@
 @use 'hud';
 @use 'modals';
 
+:root,
+html[data-theme='dark'] {
+  --bg-deep: #030712;
+  --loading-bg: radial-gradient(circle at 50% 35%, #0c1f42 0%, #050b1a 60%, #030712 100%);
+  --glass-bg: rgba(8, 16, 36, 0.78);
+  --glass-bg-strong: rgba(7, 14, 32, 0.92);
+  --glass-hover: rgba(18, 36, 72, 0.88);
+  --card-bg: rgba(15, 28, 56, 0.68);
+  --card-bg-hover: rgba(21, 41, 80, 0.86);
+  --hint-bg: rgba(4, 10, 24, 0.78);
+  --backdrop-dim: rgba(2, 6, 18, 0.72);
+
+  --border-subtle: rgba(56, 189, 248, 0.22);
+  --border-card: rgba(56, 189, 248, 0.14);
+  --border-glow: rgba(0, 229, 255, 0.55);
+
+  --accent-bright: #00e5ff;
+  --accent: #38bdf8;
+  --accent-strong: #2563eb;
+  --accent-grad: linear-gradient(135deg, #2563eb, #38bdf8);
+  --accent-grad-hover: linear-gradient(135deg, #3b82f6, #00e5ff);
+  --accent-btn-text: #031126;
+
+  --text-primary: #eef6ff;
+  --text-secondary: #9bb1cc;
+  --text-muted: #6c84a3;
+  --hint-text: rgba(203, 221, 242, 0.9);
+
+  --shadow-glass: 0 18px 48px rgba(0, 4, 16, 0.65), 0 0 0 1px var(--border-subtle);
+  --shadow-cyan: 0 0 24px rgba(0, 229, 255, 0.22);
+  --shadow-hud: 0 8px 28px rgba(0, 5, 18, 0.45);
+  --badge-bg: rgba(56, 189, 248, 0.14);
+  --badge-border: rgba(56, 189, 248, 0.28);
+  --pill-hover-bg: rgba(56, 189, 248, 0.14);
+}
+
+html[data-theme='light'] {
+  --bg-deep: #dfeeff;
+  --loading-bg: radial-gradient(circle at 50% 35%, #f4f9ff 0%, #dfeeff 60%, #c8e0fb 100%);
+  --glass-bg: rgba(244, 249, 255, 0.8);
+  --glass-bg-strong: rgba(248, 251, 255, 0.93);
+  --glass-hover: rgba(226, 239, 255, 0.95);
+  --card-bg: rgba(235, 244, 255, 0.78);
+  --card-bg-hover: rgba(219, 234, 254, 0.94);
+  --hint-bg: rgba(244, 249, 255, 0.85);
+  --backdrop-dim: rgba(15, 29, 58, 0.36);
+
+  --border-subtle: rgba(37, 99, 235, 0.22);
+  --border-card: rgba(37, 99, 235, 0.16);
+  --border-glow: rgba(2, 132, 199, 0.55);
+
+  --accent-bright: #0284c7;
+  --accent: #0369a1;
+  --accent-strong: #1d4ed8;
+  --accent-grad: linear-gradient(135deg, #1d4ed8, #0284c7);
+  --accent-grad-hover: linear-gradient(135deg, #2563eb, #0ea5e9);
+  --accent-btn-text: #f8fbff;
+
+  --text-primary: #0b1b36;
+  --text-secondary: #334e73;
+  --text-muted: #587296;
+  --hint-text: #1e3a5f;
+
+  --shadow-glass: 0 18px 46px rgba(15, 39, 82, 0.16), 0 0 0 1px var(--border-subtle);
+  --shadow-cyan: 0 6px 24px rgba(2, 132, 199, 0.2);
+  --shadow-hud: 0 8px 24px rgba(15, 39, 82, 0.12);
+  --badge-bg: rgba(2, 132, 199, 0.12);
+  --badge-border: rgba(2, 132, 199, 0.28);
+  --pill-hover-bg: rgba(37, 99, 235, 0.12);
+}
+
 *,
 *::before,
 *::after {
@@ -16,10 +87,11 @@ body {
   width: 100%;
   height: 100%;
   overflow: hidden;
-  background: $bg-deep;
-  color: $text-primary;
+  background: var(--bg-deep);
+  color: var(--text-primary);
   font-family: $font-sans;
   -webkit-font-smoothing: antialiased;
+  transition: background 0.35s ease, color 0.35s ease;
 }
 
 #room-app {

@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import gsap from 'gsap';
 
+import { THEMES } from '../config/palette.js';
 import { AssetLoader } from './AssetLoader.js';
 import { setupEnvironment } from './Environment.js';
 import { createBackdrop } from './Backdrop.js';
@@ -18,12 +19,13 @@ import { runIntroAnimation } from './IntroAnimator.js';
  * Main Three.js Experience orchestrator for Stefano's Futuristic 3D Room Portfolio.
  */
 export class Experience {
-  constructor({ canvas, onProgress, onHoverChange, onSelect, audioManager }) {
+  constructor({ canvas, onProgress, onHoverChange, onSelect, audioManager, initialTheme = 'dark' }) {
     this.canvas = canvas;
     this.onProgress = onProgress || (() => {});
     this.onHoverChange = onHoverChange || (() => {});
     this.onSelect = onSelect || (() => {});
     this.audioManager = audioManager;
+    this.theme = initialTheme;
 
     this.prefersReducedMotion =
       window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -44,10 +46,10 @@ export class Experience {
     this._initRenderer();
     this._initControls();
 
-    this.environment = setupEnvironment(this.scene);
+    this.environment = setupEnvironment(this.scene, this.theme);
     this.updaters.push((t) => this.environment.update(t));
 
-    this.backdrop = createBackdrop(this.scene, this.prefersReducedMotion);
+    this.backdrop = createBackdrop(this.scene, this.prefersReducedMotion, this.theme);
     this.updaters.push((t) => this.backdrop.update(t));
 
     this._bindEvents();
@@ -85,7 +87,7 @@ export class Experience {
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.15;
+    this.renderer.toneMappingExposure = (THEMES[this.theme] || THEMES.dark).exposure;
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   }
@@ -145,7 +147,8 @@ export class Experience {
   }
 
   _buildProceduralRoom() {
-    const shell = buildRoomShell(this.scene);
+    const shell = buildRoomShell(this.scene, this.theme);
+    this.roomShell = shell;
     this.roomGroup = shell.roomGroup;
     this.updaters.push((t) => shell.update(t));
     this.interactiveEntries.push(...shell.interactiveEntries);
@@ -240,6 +243,19 @@ export class Experience {
       duration: 0.9,
       ease: 'power3.out',
       onUpdate: () => this.controls.update(),
+    });
+  }
+
+  setTheme(themeName) {
+    this.theme = themeName;
+    const cfg = THEMES[themeName] || THEMES.dark;
+    this.environment.setTheme(themeName);
+    this.backdrop.setTheme(themeName);
+    this.roomShell?.setTheme(themeName);
+    gsap.to(this.renderer, {
+      toneMappingExposure: cfg.exposure,
+      duration: 0.55,
+      ease: 'power2.out',
     });
   }
 

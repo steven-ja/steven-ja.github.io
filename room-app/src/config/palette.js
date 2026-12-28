@@ -1,52 +1,118 @@
-// Midnight Quantum / Cyber-Blue design tokens shared by 3D materials, shaders, and canvas textures
+// Dual-theme Midnight Quantum (dark) & Arctic Quantum Lab (light) tokens
+export const THEMES = {
+  dark: {
+    spaceZenith: 0x020612,
+    spaceMid: 0x08142b,
+    spaceHorizon: 0x0f2a52,
+    gridGlow: 0x00d4ff,
+    gridSecondary: 0x1d4ed8,
+    gridOpacity: 0.68,
+    ring1Color: 0x38bdf8,
+    ring1Opacity: 0.18,
+    ring2Color: 0x6366f1,
+    ring2Opacity: 0.14,
+    particleColors: [0x00e5ff, 0x3b82f6, 0x6366f1],
+    particleAdditive: true,
+
+    basePlinth: 0x070d1b,
+    outerWall: 0x0b1324,
+    innerWall: 0x101b33,
+    floorMain: 0x111a2e,
+    floorTileAccent: 0x16223b,
+    rugBase: 0x0c172c,
+    rugBorder: 0x2563eb,
+
+    deskTop: 0x152036,
+    metalDark: 0x0e1628,
+    metalBrushed: 0x243452,
+    chairFabric: 0x13264a,
+    wallPanel: 0x0f1c36,
+
+    cyanBright: 0x00e5ff,
+    cyanGlow: 0x38bdf8,
+    cobalt: 0x2563eb,
+    baseLedIntensity: 0.9,
+    cyanEmissiveIntensity: 1.6,
+
+    // Lighting
+    hemiSky: 0x7dd3fc,
+    hemiGround: 0x091326,
+    hemiIntensity: 0.95,
+    dirColor: 0xcceeff,
+    dirIntensity: 1.55,
+    rimColor: 0x6366f1,
+    rimIntensity: 0.85,
+    pointScale: 1.0,
+    exposure: 1.15,
+  },
+  light: {
+    spaceZenith: 0xc8e0fb,
+    spaceMid: 0xdfeeff,
+    spaceHorizon: 0xf4f9ff,
+    gridGlow: 0x0284c7,
+    gridSecondary: 0x3b82f6,
+    gridOpacity: 0.42,
+    ring1Color: 0x0284c7,
+    ring1Opacity: 0.24,
+    ring2Color: 0x3b82f6,
+    ring2Opacity: 0.18,
+    particleColors: [0x0284c7, 0x2563eb, 0x38bdf8],
+    particleAdditive: false,
+
+    basePlinth: 0xb5cae6,
+    outerWall: 0xc6d8f0,
+    innerWall: 0xeaf2fe,
+    floorMain: 0xdbe7f8,
+    floorTileAccent: 0xc2d5ee,
+    rugBase: 0xc8dcf7,
+    rugBorder: 0x2563eb,
+
+    deskTop: 0xd3e2f6,
+    metalDark: 0x334866,
+    metalBrushed: 0x627c9e,
+    chairFabric: 0x1e40af,
+    wallPanel: 0xd0e0f5,
+
+    cyanBright: 0x0284c7,
+    cyanGlow: 0x0ea5e9,
+    cobalt: 0x2563eb,
+    baseLedIntensity: 0.65,
+    cyanEmissiveIntensity: 1.15,
+
+    // Lighting
+    hemiSky: 0xffffff,
+    hemiGround: 0x94b8e6,
+    hemiIntensity: 1.45,
+    dirColor: 0xffffff,
+    dirIntensity: 1.85,
+    rimColor: 0x38bdf8,
+    rimIntensity: 0.65,
+    pointScale: 0.55,
+    exposure: 1.05,
+  },
+};
+
+// Backwards-compatible default palette tokens (used by screens, props & shaders)
 export const PALETTE = {
-  // Deep space & backdrop
-  spaceZenith: 0x020612,
-  spaceMid: 0x08142b,
-  spaceHorizon: 0x0f2a52,
-  gridGlow: 0x00d4ff,
-  gridSecondary: 0x1d4ed8,
-
-  // Room architecture (obsidian, deep navy, slate, graphite — zero pink)
-  basePlinth: 0x070d1b,
-  outerWall: 0x0b1324,
-  innerWall: 0x101b33,
+  ...THEMES.dark,
   wallTrim: 0x1b2b4b,
-  floorMain: 0x111a2e,
-  floorTileAccent: 0x16223b,
-  rugBase: 0x0c172c,
-  rugBorder: 0x00d4ff,
-
-  // Furniture & hardware
-  deskTop: 0x152036,
   deskEdge: 0x1e3254,
-  metalDark: 0x0e1628,
-  metalBrushed: 0x243452,
-  chairFabric: 0x13264a,
   chairTrim: 0x38bdf8,
-
-  // Neon & holographic accents
-  cyanBright: 0x00e5ff,
-  cyanGlow: 0x38bdf8,
-  cobalt: 0x2563eb,
   electricBlue: 0x3b82f6,
   indigoRim: 0x6366f1,
   screenBg: '#060d1f',
 
-  // Guitar & Music accents
-  guitarBody: 0x0c2d6b,
+  guitarBody: 0x1d4ed8,
   guitarPickguard: 0x071327,
   guitarNeck: 0x1e293b,
   guitarAccent: 0x38bdf8,
   ampGrill: 0x0b1222,
 
-  // Financial charts
   chartBull: '#10b981',
   chartBear: '#f43f5e',
   chartForecast: '#38bdf8',
   chartGrid: 'rgba(56, 189, 248, 0.14)',
 
-  // Quantum hologram
   quantumCore: 0x00e5ff,
   quantumWire: 0x38bdf8,
   quantumRing: 0x6366f1,

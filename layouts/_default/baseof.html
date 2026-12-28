@@ -12,12 +12,12 @@
     <!--================= add analytics if enabled =========================-->
     {{- partial "analytics.html" . -}}
     <script>
-      theme = localStorage.getItem('darkmode:color-scheme') || 'dark';
+      theme = localStorage.getItem('darkmode:color-scheme') || 'system';
       if (theme == 'system') {
-        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
-          theme = 'light';
-        } else {
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
           theme = 'dark';
+        } else {
+          theme = 'light';
         }
       }
       document.documentElement.setAttribute('data-theme', theme);

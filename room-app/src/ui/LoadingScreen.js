@@ -1,15 +1,14 @@
 import gsap from 'gsap';
 
 /**
- * Futuristic midnight-blue preloader screen modeled on `sooahs-room-folio`.
- * Lets the user enter with sound or muted, unlocking Web Audio cleanly on click.
+ * Non-blocking futuristic preloader screen:
+ * Automatically transitions into the 3D room once assets are ready (quiet by default).
  */
 export class LoadingScreen {
-  constructor(rootEl, { authorName, designation, onEnter }) {
+  constructor(rootEl, { authorName, designation, onReady }) {
     this.rootEl = rootEl;
-    this.onEnter = onEnter || (() => {});
-    this.isReady = false;
-    this.hasEntered = false;
+    this.onReady = onReady || (() => {});
+    this.hasDismissed = false;
 
     this.rootEl.innerHTML = `
       <div class="loading-card">
@@ -20,52 +19,32 @@ export class LoadingScreen {
           <div class="loading-bar-fill"></div>
         </div>
         <div class="loading-status">INITIALIZING 3D ENVIRONMENT...</div>
-        <div class="loading-actions">
-          <button type="button" class="btn-enter btn-primary" data-enter-sound="true" disabled>
-            <span>Enter Room</span>
-            <span class="btn-tag">With Audio</span>
-          </button>
-          <button type="button" class="btn-enter btn-ghost" data-enter-sound="false" disabled>
-            Enter Quietly
-          </button>
-        </div>
       </div>
     `;
 
     this.barFill = this.rootEl.querySelector('.loading-bar-fill');
     this.barTrack = this.rootEl.querySelector('.loading-bar-track');
     this.statusEl = this.rootEl.querySelector('.loading-status');
-    this.enterButtons = Array.from(this.rootEl.querySelectorAll('.btn-enter'));
-
-    this.enterButtons.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        if (!this.isReady || this.hasEntered) return;
-        const withAudio = btn.dataset.enterSound === 'true';
-        this.dismiss(withAudio);
-      });
-    });
   }
 
   setProgress(ratio) {
     const pct = Math.round(Math.max(0, Math.min(1, ratio)) * 100);
     this.barFill.style.width = `${pct}%`;
     this.barTrack.setAttribute('aria-valuenow', String(pct));
-    if (pct >= 100 && !this.isReady) {
-      this.isReady = true;
-      this.statusEl.textContent = 'SYSTEM READY — CLICK OBJECTS INSIDE THE ROOM TO EXPLORE';
-      this.enterButtons.forEach((b) => {
-        b.disabled = false;
-      });
-      this.rootEl.classList.add('is-ready');
-    } else if (!this.isReady) {
+
+    if (pct >= 100 && !this.hasDismissed) {
+      this.statusEl.textContent = 'ENTERING STUDIO...';
+      // Brief pause so the 100% bar feels crisp, then fade straight into the room quietly
+      setTimeout(() => this.dismiss(), 260);
+    } else if (!this.hasDismissed) {
       this.statusEl.textContent = `LOADING SCENE... ${pct}%`;
     }
   }
 
-  dismiss(withAudio = false) {
-    if (this.hasEntered) return;
-    this.hasEntered = true;
-    this.onEnter({ withAudio });
+  dismiss() {
+    if (this.hasDismissed) return;
+    this.hasDismissed = true;
+    this.onReady();
 
     gsap.to(this.rootEl, {
       opacity: 0,

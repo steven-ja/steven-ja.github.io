@@ -1,5 +1,11 @@
 import * as THREE from 'three';
-import { PALETTE } from '../config/palette.js';
+import gsap from 'gsap';
+import { PALETTE, THEMES } from '../config/palette.js';
+
+function tweenColor(targetColor, hex, duration = 0.55) {
+  const next = new THREE.Color(hex);
+  gsap.to(targetColor, { r: next.r, g: next.g, b: next.b, duration, ease: 'power2.out' });
+}
 
 /**
  * Creates a crisp CanvasTexture for the glowing neon "STEFANO" wall sign
@@ -141,56 +147,83 @@ function createClipboardTexture() {
  * Builds the dark-blue futuristic isometric room shell, L-desk, window,
  * neon LED trim, PC tower with spinning cyan fans, ergonomic chair, and CV datapad.
  */
-export function buildRoomShell(scene) {
+export function buildRoomShell(scene, initialTheme = 'dark') {
   const roomGroup = new THREE.Group();
   roomGroup.name = 'RoomRoot';
 
+  const t0 = THEMES[initialTheme] || THEMES.dark;
   const animatedFns = [];
   const introTargets = [];
   const interactiveEntries = [];
 
-  // Shared materials
+  // Shared theme-reactive materials
   const matPlinth = new THREE.MeshStandardMaterial({
-    color: PALETTE.basePlinth,
+    color: t0.basePlinth,
     roughness: 0.72,
     metalness: 0.35,
   });
   const matOuterWall = new THREE.MeshStandardMaterial({
-    color: PALETTE.outerWall,
+    color: t0.outerWall,
     roughness: 0.65,
     metalness: 0.25,
   });
   const matInnerWall = new THREE.MeshStandardMaterial({
-    color: PALETTE.innerWall,
+    color: t0.innerWall,
     roughness: 0.78,
     metalness: 0.15,
   });
   const matFloor = new THREE.MeshStandardMaterial({
-    color: PALETTE.floorMain,
+    color: t0.floorMain,
     roughness: 0.58,
     metalness: 0.22,
   });
   const matDesk = new THREE.MeshStandardMaterial({
-    color: PALETTE.deskTop,
+    color: t0.deskTop,
     roughness: 0.38,
     metalness: 0.45,
   });
   const matMetalDark = new THREE.MeshStandardMaterial({
-    color: PALETTE.metalDark,
+    color: t0.metalDark,
     roughness: 0.35,
     metalness: 0.78,
   });
   const matCyanGlow = new THREE.MeshStandardMaterial({
-    color: PALETTE.cyanBright,
-    emissive: PALETTE.cyanBright,
-    emissiveIntensity: 1.6,
+    color: t0.cyanBright,
+    emissive: t0.cyanBright,
+    emissiveIntensity: t0.cyanEmissiveIntensity,
     roughness: 0.2,
   });
   const matBlueGlow = new THREE.MeshStandardMaterial({
-    color: PALETTE.electricBlue,
-    emissive: PALETTE.cobalt,
+    color: t0.cobalt,
+    emissive: t0.cobalt,
     emissiveIntensity: 1.2,
     roughness: 0.25,
+  });
+  const matBaseLed = new THREE.MeshStandardMaterial({
+    color: t0.cyanGlow,
+    emissive: t0.cyanGlow,
+    emissiveIntensity: t0.baseLedIntensity,
+    roughness: 0.25,
+  });
+  const seamMat = new THREE.MeshStandardMaterial({
+    color: t0.floorTileAccent,
+    roughness: 0.5,
+    metalness: 0.3,
+  });
+  const rugMat = new THREE.MeshStandardMaterial({
+    color: t0.rugBase,
+    roughness: 0.92,
+    metalness: 0.05,
+  });
+  const panelMat = new THREE.MeshStandardMaterial({
+    color: t0.wallPanel,
+    roughness: 0.6,
+    metalness: 0.35,
+  });
+  const matChairFabric = new THREE.MeshStandardMaterial({
+    color: t0.chairFabric,
+    roughness: 0.78,
+    metalness: 0.1,
   });
 
   // ── 1. Base Plinth & Isometric Floor ────────────────────────────────────
@@ -203,12 +236,6 @@ export function buildRoomShell(scene) {
   baseGroup.add(plinth);
 
   // Glowing cyan perimeter LED strip around the floating base (refined intensity)
-  const matBaseLed = new THREE.MeshStandardMaterial({
-    color: PALETTE.cyanGlow,
-    emissive: PALETTE.cyanGlow,
-    emissiveIntensity: 0.9,
-    roughness: 0.25,
-  });
   const baseLed = new THREE.Mesh(new THREE.BoxGeometry(6.78, 0.035, 6.78), matBaseLed);
   baseLed.position.set(0, -0.34, 0);
   baseGroup.add(baseLed);
@@ -219,11 +246,6 @@ export function buildRoomShell(scene) {
   baseGroup.add(floorSlab);
 
   // Subtle floor panel seams for sci-fi architectural depth
-  const seamMat = new THREE.MeshStandardMaterial({
-    color: PALETTE.floorTileAccent,
-    roughness: 0.5,
-    metalness: 0.3,
-  });
   for (let i = -2; i <= 2; i += 2) {
     const seamX = new THREE.Mesh(new THREE.BoxGeometry(6.2, 0.008, 0.025), seamMat);
     seamX.position.set(0, 0.004, i);
@@ -234,15 +256,8 @@ export function buildRoomShell(scene) {
     baseGroup.add(seamZ);
   }
 
-  // Futuristic dark navy rug with thin cyan edge
-  const rugBase = new THREE.Mesh(
-    new THREE.BoxGeometry(3.15, 0.025, 2.55),
-    new THREE.MeshStandardMaterial({
-      color: PALETTE.rugBase,
-      roughness: 0.92,
-      metalness: 0.05,
-    })
-  );
+  // Futuristic rug with thin cyan/cobalt edge
+  const rugBase = new THREE.Mesh(new THREE.BoxGeometry(3.15, 0.025, 2.55), rugMat);
   rugBase.position.set(0.2, 0.015, 0.25);
   rugBase.receiveShadow = true;
   baseGroup.add(rugBase);
@@ -336,11 +351,6 @@ export function buildRoomShell(scene) {
   });
 
   // Floating decorative acoustic/hex wall panels on the right side of the back wall
-  const panelMat = new THREE.MeshStandardMaterial({
-    color: 0x0f1c36,
-    roughness: 0.6,
-    metalness: 0.35,
-  });
   const hexPositions = [
     [2.15, 2.55],
     [2.52, 2.32],
@@ -524,11 +534,6 @@ export function buildRoomShell(scene) {
   chairGroup.rotation.y = -0.35;
 
   const chairSwivel = new THREE.Group();
-  const matChairFabric = new THREE.MeshStandardMaterial({
-    color: PALETTE.chairFabric,
-    roughness: 0.78,
-    metalness: 0.1,
-  });
 
   // 5-star caster base
   for (let i = 0; i < 5; i++) {
@@ -608,6 +613,26 @@ export function buildRoomShell(scene) {
     roomGroup,
     introTargets,
     interactiveEntries,
+    setTheme(themeName, instant = false) {
+      const t = THEMES[themeName] || THEMES.dark;
+      const dur = instant ? 0 : 0.55;
+      tweenColor(matPlinth.color, t.basePlinth, dur);
+      tweenColor(matOuterWall.color, t.outerWall, dur);
+      tweenColor(matInnerWall.color, t.innerWall, dur);
+      tweenColor(matFloor.color, t.floorMain, dur);
+      tweenColor(seamMat.color, t.floorTileAccent, dur);
+      tweenColor(rugMat.color, t.rugBase, dur);
+      tweenColor(matDesk.color, t.deskTop, dur);
+      tweenColor(matMetalDark.color, t.metalDark, dur);
+      tweenColor(panelMat.color, t.wallPanel, dur);
+      tweenColor(matChairFabric.color, t.chairFabric, dur);
+      tweenColor(matCyanGlow.color, t.cyanBright, dur);
+      tweenColor(matCyanGlow.emissive, t.cyanBright, dur);
+      gsap.to(matCyanGlow, { emissiveIntensity: t.cyanEmissiveIntensity, duration: dur });
+      tweenColor(matBaseLed.color, t.cyanGlow, dur);
+      tweenColor(matBaseLed.emissive, t.cyanGlow, dur);
+      gsap.to(matBaseLed, { emissiveIntensity: t.baseLedIntensity, duration: dur });
+    },
     update(elapsedTime) {
       for (const fn of animatedFns) fn(elapsedTime);
     },

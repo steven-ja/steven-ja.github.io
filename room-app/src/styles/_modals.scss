@@ -16,7 +16,7 @@
 .modal-backdrop {
   position: absolute;
   inset: 0;
-  background: rgba(2, 6, 18, 0.72);
+  background: var(--backdrop-dim);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
 }
@@ -29,10 +29,10 @@
   display: flex;
   flex-direction: column;
   border-radius: $radius-lg;
-  background: $glass-bg-strong;
+  background: var(--glass-bg-strong);
   backdrop-filter: blur(22px);
   -webkit-backdrop-filter: blur(22px);
-  box-shadow: $shadow-glass, $shadow-cyan;
+  box-shadow: var(--shadow-glass), var(--shadow-cyan);
   overflow: hidden;
 }
 
@@ -42,14 +42,14 @@
   justify-content: space-between;
   gap: 1rem;
   padding: 1.4rem 1.6rem 1.1rem;
-  border-bottom: 1px solid rgba(56, 189, 248, 0.16);
+  border-bottom: 1px solid var(--border-card);
 }
 
 .modal-eyebrow {
   font-family: $font-mono;
   font-size: 0.68rem;
   letter-spacing: 0.15em;
-  color: $cyan-bright;
+  color: var(--accent-bright);
   margin-bottom: 0.35rem;
 }
 
@@ -57,7 +57,7 @@
   font-family: $font-display;
   font-size: clamp(1.3rem, 2.6vw, 1.7rem);
   font-weight: 700;
-  color: $text-primary;
+  color: var(--text-primary);
   margin: 0;
 }
 
@@ -67,30 +67,30 @@
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  border: 1px solid $border-subtle;
-  background: rgba(15, 28, 56, 0.7);
-  color: $text-secondary;
+  border: 1px solid var(--border-subtle);
+  background: var(--card-bg);
+  color: var(--text-secondary);
   cursor: pointer;
   flex-shrink: 0;
   transition: color 0.18s ease, border-color 0.18s ease, background 0.18s ease;
 
   &:hover {
-    color: $text-primary;
-    border-color: $border-glow;
-    background: rgba(30, 58, 110, 0.75);
+    color: var(--text-primary);
+    border-color: var(--border-glow);
+    background: var(--card-bg-hover);
   }
 }
 
 .modal-body {
   padding: 1.35rem 1.6rem 1.75rem;
   overflow-y: auto;
-  color: $text-secondary;
+  color: var(--text-secondary);
 
   &::-webkit-scrollbar {
     width: 6px;
   }
   &::-webkit-scrollbar-thumb {
-    background: rgba(56, 189, 248, 0.28);
+    background: var(--border-subtle);
     border-radius: $radius-pill;
   }
 }
@@ -98,7 +98,7 @@
 .modal-lead {
   font-size: 0.96rem;
   line-height: 1.65;
-  color: $text-primary;
+  color: var(--text-primary);
   margin: 0 0 1.15rem;
 }
 
@@ -107,7 +107,7 @@
   font-size: 0.72rem;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: $cyan;
+  color: var(--accent);
   margin: 1.4rem 0 0.75rem;
 }
 
@@ -123,9 +123,9 @@
   gap: 0.35rem;
   padding: 0.5rem 0.95rem;
   border-radius: $radius-pill;
-  border: 1px solid $border-subtle;
-  background: $card-bg;
-  color: $text-primary;
+  border: 1px solid var(--border-subtle);
+  background: var(--card-bg);
+  color: var(--text-primary);
   font-family: $font-display;
   font-size: 0.84rem;
   font-weight: 600;
@@ -133,19 +133,19 @@
   transition: border-color 0.18s ease, background 0.18s ease, transform 0.18s ease;
 
   &:hover {
-    border-color: $border-glow;
-    background: $card-bg-hover;
+    border-color: var(--border-glow);
+    background: var(--card-bg-hover);
     transform: translateY(-1px);
   }
 
   &--primary {
-    background: linear-gradient(135deg, $cobalt, $cyan);
+    background: var(--accent-grad);
     border-color: transparent;
-    color: #031126;
+    color: var(--accent-btn-text);
 
     &:hover {
-      background: linear-gradient(135deg, #3b82f6, $cyan-bright);
-      color: #031126;
+      background: var(--accent-grad-hover);
+      color: var(--accent-btn-text);
     }
   }
 }
@@ -160,15 +160,15 @@
   display: block;
   padding: 1rem 1.15rem;
   border-radius: $radius-md;
-  background: $card-bg;
-  border: 1px solid rgba(56, 189, 248, 0.14);
+  background: var(--card-bg);
+  border: 1px solid var(--border-card);
   text-decoration: none;
   color: inherit;
   transition: border-color 0.18s ease, background 0.18s ease, transform 0.18s ease;
 
   &--link:hover {
-    border-color: $border-glow;
-    background: $card-bg-hover;
+    border-color: var(--border-glow);
+    background: var(--card-bg-hover);
     transform: translateY(-2px);
   }
 
@@ -178,7 +178,7 @@
     justify-content: space-between;
     flex-wrap: wrap;
     gap: 0.5rem;
-    color: $text-primary;
+    color: var(--text-primary);
     font-family: $font-display;
     font-size: 0.98rem;
   }
@@ -186,10 +186,10 @@
   &__sub {
     margin-top: 0.35rem;
     font-size: 0.86rem;
-    color: $text-secondary;
+    color: var(--text-secondary);
 
     a {
-      color: $cyan;
+      color: var(--accent);
       text-decoration: none;
       &:hover {
         text-decoration: underline;
@@ -203,33 +203,33 @@
   font-size: 0.68rem;
   padding: 0.18rem 0.58rem;
   border-radius: $radius-pill;
-  background: rgba(56, 189, 248, 0.14);
-  border: 1px solid rgba(56, 189, 248, 0.28);
-  color: $cyan;
+  background: var(--badge-bg);
+  border: 1px solid var(--badge-border);
+  color: var(--accent);
 }
 
 .muted-meta {
   font-family: $font-mono;
   font-size: 0.74rem;
-  color: $text-muted;
+  color: var(--text-muted);
 }
 
 .card-overview {
   margin: 0.45rem 0 0;
   font-size: 0.88rem;
   line-height: 1.55;
-  color: $text-secondary;
+  color: var(--text-secondary);
 }
 
 .position-block {
   margin-top: 0.75rem;
   padding-top: 0.75rem;
-  border-top: 1px solid rgba(56, 189, 248, 0.12);
+  border-top: 1px solid var(--border-card);
 }
 
 .position-title {
   font-weight: 600;
-  color: $cyan;
+  color: var(--accent);
   font-size: 0.9rem;
 }
 
@@ -238,7 +238,7 @@
   padding-left: 1.15rem;
   font-size: 0.85rem;
   line-height: 1.55;
-  color: $text-secondary;
+  color: var(--text-secondary);
 
   li + li {
     margin-top: 0.2rem;
@@ -254,8 +254,8 @@
 .skill-pill {
   padding: 0.75rem 0.9rem;
   border-radius: $radius-sm;
-  background: $card-bg;
-  border: 1px solid rgba(56, 189, 248, 0.14);
+  background: var(--card-bg);
+  border: 1px solid var(--border-card);
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
@@ -263,19 +263,19 @@
   strong {
     font-family: $font-display;
     font-size: 0.88rem;
-    color: $text-primary;
+    color: var(--text-primary);
   }
 
   span {
     font-size: 0.78rem;
     line-height: 1.45;
-    color: $text-secondary;
+    color: var(--text-secondary);
   }
 }
 
 .spotify-embed-wrap {
   border-radius: $radius-md;
   overflow: hidden;
-  border: 1px solid $border-subtle;
-  background: #060d1f;
+  border: 1px solid var(--border-subtle);
+  background: var(--card-bg);
 }

@@ -1,14 +1,15 @@
 /**
- * Minimalist dark-blue glassmorphism HUD framing the 3D canvas:
- * - Top-left: Identity badge
- * - Top-right: Audio toggle, Reset Camera, Direct Blog link, Resume PDF
- * - Bottom: Interactive quick-jump pills (accessible on mobile & keyboard) + orbit hint
+ * Minimalist dual-theme glassmorphism HUD framing the 3D canvas:
+ * - Top-left: Theme toggle button (Sun/Moon) + Identity badge
+ * - Top-right: Direct Blog link, Resume PDF, Reset Camera, Ambient Melody toggle
+ * - Bottom: Interactive quick-jump pills + orbit hint
  */
 export class HudOverlay {
-  constructor(rootEl, { data, onOpenModal, onToggleAudio, onResetCamera }) {
+  constructor(rootEl, { data, onOpenModal, onToggleAudio, onToggleTheme, onResetCamera }) {
     this.rootEl = rootEl;
     this.onOpenModal = onOpenModal;
     this.onToggleAudio = onToggleAudio;
+    this.onToggleTheme = onToggleTheme;
     this.onResetCamera = onResetCamera;
 
     const name = data.author?.name || 'Stefano Giannini';
@@ -18,11 +19,30 @@ export class HudOverlay {
 
     this.rootEl.innerHTML = `
       <header class="hud-top">
-        <div class="hud-brand">
-          <div class="hud-dot" aria-hidden="true"></div>
-          <div>
-            <div class="hud-name">${name}</div>
-            <div class="hud-role">${designation}</div>
+        <div class="hud-left">
+          <button type="button" class="hud-btn hud-btn--icon hud-theme-toggle" id="btn-theme-toggle" title="Switch light / dark theme" aria-label="Switch light or dark theme">
+            <svg class="icon-sun" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="12" cy="12" r="5"></circle>
+              <line x1="12" y1="1" x2="12" y2="3"></line>
+              <line x1="12" y1="21" x2="12" y2="23"></line>
+              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+              <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+              <line x1="1" y1="12" x2="3" y2="12"></line>
+              <line x1="21" y1="12" x2="23" y2="12"></line>
+              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+              <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+            </svg>
+            <svg class="icon-moon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+          </button>
+
+          <div class="hud-brand">
+            <div class="hud-dot" aria-hidden="true"></div>
+            <div>
+              <div class="hud-name">${name}</div>
+              <div class="hud-role">${designation}</div>
+            </div>
           </div>
         </div>
 
@@ -47,7 +67,7 @@ export class HudOverlay {
               <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
             </svg>
           </button>
-          <button type="button" class="hud-btn hud-btn--icon" id="btn-audio-toggle" title="Toggle ambient audio" aria-label="Toggle ambient audio" aria-pressed="false">
+          <button type="button" class="hud-btn hud-btn--icon" id="btn-audio-toggle" title="Play relaxing ambient melody" aria-label="Toggle relaxing ambient melody" aria-pressed="false">
             <svg class="icon-muted" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
               <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
               <line x1="23" y1="9" x2="17" y2="15"></line>
@@ -84,9 +104,11 @@ export class HudOverlay {
       </footer>
     `;
 
+    this.themeBtn = this.rootEl.querySelector('#btn-theme-toggle');
     this.audioBtn = this.rootEl.querySelector('#btn-audio-toggle');
     this.resetBtn = this.rootEl.querySelector('#btn-reset-camera');
 
+    this.themeBtn.addEventListener('click', () => this.onToggleTheme?.());
     this.audioBtn.addEventListener('click', () => this.onToggleAudio?.());
     this.resetBtn.addEventListener('click', () => this.onResetCamera?.());
 
@@ -100,5 +122,13 @@ export class HudOverlay {
   setAudioState(isMuted) {
     this.audioBtn.classList.toggle('is-active', !isMuted);
     this.audioBtn.setAttribute('aria-pressed', String(!isMuted));
+    this.audioBtn.title = isMuted ? 'Play relaxing ambient melody' : 'Mute ambient melody';
+  }
+
+  setThemeState(theme) {
+    const isLight = theme === 'light';
+    this.themeBtn.dataset.themeMode = theme;
+    this.themeBtn.title = isLight ? 'Switch to dark theme' : 'Switch to light theme';
+    this.themeBtn.setAttribute('aria-label', isLight ? 'Switch to dark theme' : 'Switch to light theme');
   }
 }

@@ -1,23 +1,4 @@
-// Midnight Quantum / Cyber-Blue UI design tokens
-$bg-deep: #030712;
-$bg-navy: #070e1f;
-$glass-bg: rgba(8, 16, 36, 0.78);
-$glass-bg-strong: rgba(7, 14, 32, 0.9);
-$card-bg: rgba(15, 28, 56, 0.68);
-$card-bg-hover: rgba(21, 41, 80, 0.85);
-
-$border-subtle: rgba(56, 189, 248, 0.22);
-$border-glow: rgba(0, 229, 255, 0.55);
-
-$cyan-bright: #00e5ff;
-$cyan: #38bdf8;
-$cobalt: #2563eb;
-$indigo: #6366f1;
-
-$text-primary: #eef6ff;
-$text-secondary: #9bb1cc;
-$text-muted: #6c84a3;
-
+// Typography & radius constants (colors are CSS variables in main.scss for instant Light/Dark switching)
 $font-display: 'Space Grotesk', system-ui, -apple-system, sans-serif;
 $font-sans: 'Inter', system-ui, -apple-system, sans-serif;
 $font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
@@ -26,6 +7,3 @@ $radius-sm: 10px;
 $radius-md: 16px;
 $radius-lg: 22px;
 $radius-pill: 999px;
-
-$shadow-glass: 0 18px 48px rgba(0, 4, 16, 0.65), 0 0 0 1px $border-subtle;
-$shadow-cyan: 0 0 24px rgba(0, 229, 255, 0.22);
